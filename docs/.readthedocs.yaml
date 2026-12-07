@@ -5,10 +5,14 @@ build:
   tools:
     nodejs: '24'
     python: '3.14'
-  commands:
-    # Set BASE_URL
-    - BASE_URL="/$READTHEDOCS_LANGUAGE/$READTHEDOCS_VERSION"
-    # Install mystmd
+  jobs:
+    post_checkout:
+    - |-
+      if [ "$READTHEDOCS_VERSION_TYPE" = "external" ] && git diff --quiet origin/main -- docs/ src/ helm/jupyterhub-usage-quotas/values.yaml helm/jupyterhub-usage-quotas/values.schema.yaml;
+      then
+        exit 183;
+      fi
+    install:
     - npm install -g mystmd
     # Update reference section
     - pip install . pyyaml
@@ -17,6 +21,10 @@ build:
     - myst build --html
     # Copy the output to Read the Docs expected location
     - mkdir -p $READTHEDOCS_OUTPUT/html/
-    - cp -r _build/html/. "$READTHEDOCS_OUTPUT/html"
-    # Clean up build artifacts
-    - rm -rf _build
+    - BASE_URL="/$READTHEDOCS_VERSION"
+    build:
+      html:
+      - python docs/scripts/update_configuration_reference.py
+      - env -C docs -- myst build --html
+      - cp -a docs/_build/html/. "$READTHEDOCS_OUTPUT/html"
+      - rm -rf docs/_build
