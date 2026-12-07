@@ -3,24 +3,19 @@ version: 2
 build:
   os: ubuntu-24.04
   tools:
-    nodejs: '22'
-    python: '3.12'
-  jobs:
-    post_checkout:
-    - |-
-      if [ "$READTHEDOCS_VERSION_TYPE" = "external" ] && git diff --quiet origin/main -- docs/ src/ helm/jupyterhub-usage-quotas/values.yaml helm/jupyterhub-usage-quotas/values.schema.yaml;
-      then
-        exit 183;
-      fi
-    install:
-    - npm install -g mystmd
-    # The configuration reference is generated from the package and the Helm chart
-    - pip install . pyyaml
-    - mkdir -p $READTHEDOCS_OUTPUT/html/
+    nodejs: '24'
+    python: '3.14'
+  commands:
+    # Set BASE_URL
     - BASE_URL="/$READTHEDOCS_LANGUAGE/$READTHEDOCS_VERSION"
-    build:
-      html:
-      - python docs/scripts/update_configuration_reference.py
-      - env -C docs -- myst build --html
-      - cp -a docs/_build/html/. "$READTHEDOCS_OUTPUT/html"
-      - rm -rf docs/_build
+    # Install mystmd
+    - npm install -g mystmd
+    # Update reference section
+    - python docs/scripts/update_configuration_reference.py
+    # Build the site
+    - myst build --html
+    # Copy the output to Read the Docs expected location
+    - mkdir -p $READTHEDOCS_OUTPUT/html/
+    - cp -r _build/html/. "$READTHEDOCS_OUTPUT/html"
+    # Clean up build artifacts
+    - rm -rf _build
