@@ -11,6 +11,7 @@ build:
     # Install mystmd
     - npm install -g mystmd
     # Update reference section
+    - pip install . pyyaml
     - python docs/scripts/update_configuration_reference.py
     # Build the site
     - myst build --html
